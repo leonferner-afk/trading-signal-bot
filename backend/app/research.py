@@ -363,7 +363,8 @@ class PriceBook:
 
 def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str], prices: PriceBook, cost_bps: float,
                        start: str | None = None, end: str | None = None, rng: np.random.Generator | None = None,
-                       weight: float | None = None, max_open: int = MAX_OPEN, max_new: int = MAX_NEW_PER_DAY) -> dict:
+                       weight: float | None = None, max_open: int = MAX_OPEN, max_new: int = MAX_NEW_PER_DAY,
+                       leverage: float = 1.0, borrow_rate: float = 0.0) -> dict:
     """Day-by-day portfolio marked to market at every close.
 
     Each candidate row is a trade that would be entered at the open of
@@ -371,7 +372,10 @@ def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str],
     (at most MAX_NEW_PER_DAY, at most MAX_OPEN held, one position per
     symbol), each sized so hitting its stop loses RISK_PCT of equity,
     capped at MAX_POSITION_PCT of equity and at free cash. `rng` replaces
-    the ranking with a random order (the randomization test)."""
+    the ranking with a random order (the randomization test). `leverage` > 1
+    lets fixed-`weight` positions borrow up to (leverage - 1) x equity, paying
+    `borrow_rate` a year on the loan; equity at or below zero ends the run
+    (the account is wiped out)."""
     c = cost_bps / 10000.0
     days = [d for d in calendar if (start is None or d >= start) and (end is None or d < end)]
     if trades.empty or len(days) < 20:
@@ -398,7 +402,14 @@ def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str],
     positions: dict[str, dict] = {}
     curve, invested_share = [], []
     results_r, results_ret = [], []
+    wiped = False
     for day in days:
+        if wiped:
+            curve.append(0.0)
+            invested_share.append(0.0)
+            continue
+        if cash < 0:
+            cash *= 1 + borrow_rate / 252          # interest on the loan
         new_today = 0
         lo, hi = day_slices.get(day, (0, 0))
         for k in range(lo, hi):
@@ -407,7 +418,7 @@ def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str],
             symbol = t_sym[k]
             if symbol in positions:
                 continue
-            notional = (min(equity * weight, cash) if weight is not None
+            notional = (min(equity * weight * leverage, cash + equity * (leverage - 1)) if weight is not None
                         else min(equity * RISK_PCT / t_stop[k], equity * MAX_POSITION_PCT / 100, cash))
             if notional < equity * 0.02:
                 continue
@@ -425,6 +436,8 @@ def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str],
             p["last"] = prices.close(symbol, day, p["last"])
             market_value += p["shares"] * p["last"]
         equity = cash + market_value
+        if equity <= 0:
+            wiped, equity = True, 0.0
         curve.append(equity)
         invested_share.append(market_value / equity if equity > 0 else 0.0)
     for p in positions.values():  # still open at the end: marked at their last close
@@ -435,7 +448,8 @@ def simulate_portfolio(trades: pd.DataFrame, rank_col: str, calendar: list[str],
 
 def _curve_stats(curve: np.ndarray, n_days: int, results_r, results_ret, exposure: float | None) -> dict:
     years = n_days / 252.0
-    daily = np.diff(curve) / curve[:-1]
+    alive = curve[: int(np.argmax(curve <= 0)) + 1] if (curve <= 0).any() else curve   # stop at a wipe-out
+    daily = np.diff(alive) / alive[:-1]
     dd = float((curve / np.maximum.accumulate(curve) - 1).min())
     vol = float(daily.std(ddof=1) * math.sqrt(252)) if len(daily) > 1 else float("nan")
     stats = {
@@ -628,6 +642,7 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
            "oos": benchmark(spy_closes, splits.oos_start)}
     baselines: dict[float, pd.DataFrame] = {}
     variants = []
+    sizing: list[dict] = []
 
     def portfolio(rows: pd.DataFrame, start=None, end=None, rng=None) -> dict:
         return simulate_portfolio(rows, "volume_ratio", calendar, prices, COST_BPS_PRIMARY, start, end, rng,
@@ -665,6 +680,8 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
             rows = [r for s, e in earnings.items() if s in frames
                     for r in rk.earnings_rows(s, frames[s], dates[s], e, ep, rs_by_symbol.get(s))]
             variants.append(evaluate(ep.name, ep.__dict__, rows, base_e))
+            if ep == rk.SIZING_RULE and rows:
+                sizing = sizing_results(rk.with_costs(pd.DataFrame(rows), COST_BPS_PRIMARY), calendar, prices, splits)
 
     for params in rk.GRID:
         if params.trail not in baselines:
@@ -675,7 +692,38 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
         variants.append(evaluate(params.name, params.__dict__, rows, base))
     passing = [v for v in variants if v.get("gates", {}).get("passes")]
     chosen = max(passing, key=lambda v: v["portfolio_train_val"].get("sharpe") or -9)["name"] if passing else None
-    return {"start": first, "spy": spy, "variants": variants, "chosen": chosen}
+    return {"start": first, "spy": spy, "variants": variants, "chosen": chosen, "sizing": sizing}
+
+
+SIZING_RANDOM_RUNS = 20
+
+
+def sizing_results(trades: pd.DataFrame, calendar: list[str], prices: PriceBook, splits: SplitDates) -> list[dict]:
+    """The live rocket rule with more risk (owner's question 2026-12-08: "can we
+    raise the risk?"): fewer, bigger slots, or borrowed money. Same trades,
+    same costs; only the sizing changes. Fixed before the run. Besides the
+    ranked run, SIZING_RANDOM_RUNS random pick orders show how much of the
+    result is luck in which rockets got a slot."""
+    out = []
+    for s in rk.SIZING_VARIANTS:
+        kw = {"weight": s["weight"], "max_open": s["max_open"], "max_new": rk.MAX_NEW_PER_DAY,
+              "leverage": s.get("leverage", 1.0), "borrow_rate": s.get("borrow_rate", 0.0)}
+        sims = [simulate_portfolio(trades, "volume_ratio", calendar, prices, COST_BPS_PRIMARY,
+                                   rng=np.random.default_rng(500 + k), **kw) for k in range(SIZING_RANDOM_RUNS)]
+        cagrs = sorted(x.get("cagr_pct", float("nan")) for x in sims)
+        dds = sorted(x.get("max_drawdown_pct", float("nan")) for x in sims)
+        out.append({
+            "label": s["label"], **kw,
+            "full": simulate_portfolio(trades, "volume_ratio", calendar, prices, COST_BPS_PRIMARY, **kw),
+            "train_val": simulate_portfolio(trades, "volume_ratio", calendar, prices, COST_BPS_PRIMARY,
+                                            end=splits.oos_start, **kw),
+            "oos": simulate_portfolio(trades, "volume_ratio", calendar, prices, COST_BPS_PRIMARY,
+                                      start=splits.oos_start, **kw),
+            "random_order": {"cagr_p10": cagrs[len(cagrs) // 10], "cagr_median": cagrs[len(cagrs) // 2],
+                             "cagr_p90": cagrs[len(cagrs) * 9 // 10], "worst_dd": dds[0],
+                             "wiped_out": sum(1 for c in cagrs if c <= -100.0)},
+        })
+    return out
 
 
 def _rocket_markdown(r: dict) -> list[str]:
@@ -705,6 +753,21 @@ def _rocket_markdown(r: dict) -> list[str]:
             f"{_fmt(p.get('cagr_pct'), '+.1f')}% | {_fmt(p.get('max_drawdown_pct'), '.0f')}% | {_fmt(p.get('sharpe'), '.2f')} | "
             f"{_fmt(tv.get('cagr_pct'), '+.1f')}% / {_fmt(tv.get('sharpe'), '.2f')} | {_fmt(o.get('cagr_pct'), '+.1f')}% | "
             f"{_fmt(rp.get('cagr_pct'), '+.1f')}% | {_fmt(w.get('cagr_pct'), '+.1f')}% |")
+    if r.get("sizing"):
+        lines += ["", f"### More risk? Live rule `{rk.SIZING_RULE.name}`, different sizing (owner's question 2026-12-08)", "",
+                  "Same trades and costs; only slot size, number of slots and borrowing change. Random order = "
+                  f"{SIZING_RANDOM_RUNS} runs where the day's rockets get slots in random order (how much is luck).", "",
+                  "| sizing | trades | CAGR | max DD | Sharpe | train+val CAGR / Sharpe | OOS CAGR / DD | "
+                  "random order CAGR p10 / median / p90 | random worst DD | wiped out |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
+        for z in r["sizing"]:
+            f, tv, o, ro = z["full"], z["train_val"], z["oos"], z["random_order"]
+            lines.append(
+                f"| {z['label']} | {f.get('trades', 0)} | {_fmt(f.get('cagr_pct'), '+.1f')}% | {_fmt(f.get('max_drawdown_pct'), '.0f')}% | "
+                f"{_fmt(f.get('sharpe'), '.2f')} | {_fmt(tv.get('cagr_pct'), '+.1f')}% / {_fmt(tv.get('sharpe'), '.2f')} | "
+                f"{_fmt(o.get('cagr_pct'), '+.1f')}% / {_fmt(o.get('max_drawdown_pct'), '.0f')}% | "
+                f"{_fmt(ro['cagr_p10'], '+.1f')}% / {_fmt(ro['cagr_median'], '+.1f')}% / {_fmt(ro['cagr_p90'], '+.1f')}% | "
+                f"{_fmt(ro['worst_dd'], '.0f')}% | {ro['wiped_out']}/{SIZING_RANDOM_RUNS} |")
     lines += ["", f"Pre-registered gates: excess vs random entries t >= {rk.GATE_MIN_T:g} (train+val); portfolio beats SPY on "
                   f"train+val CAGR and Sharpe; positive excess among 2015 large caps; CAGR without the 3 best stocks >= SPY's; "
                   f"max drawdown >= {rk.GATE_MAX_DRAWDOWN:g}%.", "",

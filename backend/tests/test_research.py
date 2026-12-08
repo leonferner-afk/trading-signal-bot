@@ -170,3 +170,30 @@ def test_rotation_selection_gates():
     sel = select_rotation(block)
     assert sel["chosen"] == "good, fewer trades"
     assert select_rotation({**block, "configs": block["configs"][:2]})["chosen"] is None
+
+
+def test_leverage_doubles_the_swing_and_a_crash_wipes_the_account_out():
+    cal = _calendar(30)
+    d = _trades([{"symbol": "A", "entry_date": cal[1], "exit_date": cal[20], "fill": 100.0, "exit_raw": 100.0}])
+    closes = pd.Series([100.0] * 30, index=cal)
+    closes.iloc[10] = 80.0                                           # -20 % mid-trade
+    prices = PriceBook({"A": closes})
+    plain = simulate_portfolio(d, "score", cal, prices, 0, weight=1.0, max_open=1)
+    double = simulate_portfolio(d, "score", cal, prices, 0, weight=1.0, max_open=1, leverage=2.0)
+    assert plain["max_drawdown_pct"] == pytest.approx(-20.0, abs=0.1)
+    assert double["max_drawdown_pct"] == pytest.approx(-40.0, abs=0.1)
+    # Interest on the loan costs money even when the price ends flat.
+    paid = simulate_portfolio(d, "score", cal, prices, 0, weight=1.0, max_open=1, leverage=2.0, borrow_rate=0.06)
+    assert paid["cagr_pct"] < double["cagr_pct"] <= 1e-9
+    # -60 % at 2.5x leverage leaves less than nothing: the run ends at zero.
+    closes.iloc[10] = 40.0
+    wiped = simulate_portfolio(d, "score", cal, PriceBook({"A": closes}), 0, weight=1.0, max_open=1, leverage=2.5)
+    assert wiped["cagr_pct"] == -100.0 and wiped["max_drawdown_pct"] == -100.0
+
+
+def test_sizing_variants_are_fixed_and_use_the_live_rule():
+    from app import rockets as rk
+    from app.live_rockets import PAPER_PARAMS
+    assert rk.SIZING_RULE == PAPER_PARAMS and rk.SIZING_RULE in rk.EARNINGS_GRID
+    assert rk.SIZING_VARIANTS[0] == {"label": "10 x 10% (now)", "weight": 0.10, "max_open": rk.MAX_OPEN}
+    assert all(v["weight"] * v["max_open"] * v.get("leverage", 1.0) <= 2.0 + 1e-9 for v in rk.SIZING_VARIANTS)

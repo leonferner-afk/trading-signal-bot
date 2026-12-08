@@ -342,3 +342,16 @@ def earnings_baseline_rows(symbol: str, df: pd.DataFrame, dates: np.ndarray) -> 
                      "exit_i": k, "fill": float(opens[i + 1]), "exit_raw": price, "reason": reason,
                      "hold_bars": k - i - 1, "volume_ratio": 0.0, "stop_dist_pct": EARNINGS_TRAIL * 100})
     return rows
+
+
+# Owner's question (2026-12-08): "can we raise the risk, it's going slowly".
+# The live paper rule (app.live_rockets.PAPER_PARAMS) with riskier sizing;
+# app.research.sizing_results backtests each. Fixed before the run.
+SIZING_RULE = EarningsParams(min_surprise_pct=0.0, min_reaction=0.10)
+SIZING_VARIANTS = [
+    {"label": "10 x 10% (now)", "weight": 0.10, "max_open": 10},
+    {"label": "5 x 20%", "weight": 0.20, "max_open": 5},
+    {"label": "3 x 33%", "weight": 1 / 3, "max_open": 3},
+    {"label": "10 x 15%, 1.5x borrowed (6%/yr)", "weight": 0.10, "max_open": 10, "leverage": 1.5, "borrow_rate": 0.06},
+    {"label": "10 x 20%, 2x borrowed (6%/yr)", "weight": 0.10, "max_open": 10, "leverage": 2.0, "borrow_rate": 0.06},
+]
