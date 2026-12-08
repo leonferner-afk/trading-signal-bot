@@ -144,6 +144,10 @@ delen av fördelen.
   - `HIDE_DEPOT` (1 sedan 2026-11-17, ägarens val): appen och notiserna visar bara raketkassan; depån räknas vidare i
     bakgrunden. Raketerna följer sedan dess den bredare regeln "slår förväntningarna + minst +10 % på två dagar"
     (`app/live_rockets.py` PAPER_PARAMS) för fler köp och sälj — fortfarande obevisad, bara papper.
+  - **Raketstorlek 5 × 2 000 kr** (sedan 2026-12-08, ägarens val efter storlekstestet i `app/research.py`
+    `sizing_results`): nya raketer får 20 % av kassan och köps bara när 2 000 kr är lediga; äldre raketer behåller
+    1 000 kr tills de säljs (`app/rocket_portfolio.py`). I testet 2017–2026: 5 × 2 000 kr +27,5 %/år, största ras
+    −41 %; 10 × 1 000 kr +19,6 %, −40 %; belåning 1,5×/2× gav ras på −57/−71 % och valdes bort.
   - **Nyhetskoll för raketer** (bara information, styr aldrig köp/sälj; `app/news.py`): senaste rubrikerna från
     Finnhub (secret `FINNHUB_API_KEY`) och antal Reddit-inlägg senaste dygnet som nämner aktien. Visas i appen och
     under varje ny raket i morgonnotisen. Kan inte backtestas, därför styr det inget.

@@ -3,22 +3,43 @@ the bot made, what would it be worth?" Just for fun, no real money.
 
 Sized exactly like the research's rocket portfolio (app.rockets): each
 rocket is a fixed WEIGHT slot of the stake (no compounding), at most
-MAX_OPEN open at once and MAX_NEW_PER_DAY new per day, taken in the order
+at most a full kassa open at once and MAX_NEW_PER_DAY new per day, taken in the order
 the bot called them (biggest earnings surprise first within a day). Calls
 that didn't fit are left out, as they would have been with real money.
 Returns use the same fills, trailing stop and time limit as the paper
 rockets in the journal.
+
+Sizing changed on the owner's choice (2026-12-08, after app.research's
+sizing test: 5 x 20 % gave the most return without a deeper drawdown):
+calls from SIZING_SINCE on get a NEW_WEIGHT slot. Earlier rockets keep
+their WEIGHT slot until sold. A call is taken only if its slot fits in the
+money not tied up in open rockets (so at most 1 / NEW_WEIGHT of the new
+size at once).
 """
 from __future__ import annotations
 
 import pandas as pd
 
-from app.rockets import MAX_NEW_PER_DAY, MAX_OPEN, WEIGHT
+from app.rockets import MAX_NEW_PER_DAY, WEIGHT
+
+SIZING_SINCE = "2026-12-08"   # call date (New York) from which NEW_WEIGHT applies
+NEW_WEIGHT = 0.20             # 5 slots of 2 000 kr in a 10 000 kr kassa
 
 
 def _utc(value) -> pd.Timestamp:
     ts = pd.Timestamp(value)
     return ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+
+
+def weight_of(record) -> float:
+    """Share of the kassa one rocket gets: by the date it was called."""
+    day = _utc(record.timestamp).tz_convert("America/New_York").strftime("%Y-%m-%d")
+    return NEW_WEIGHT if day >= SIZING_SINCE else WEIGHT
+
+
+def free_share(taken: list) -> float:
+    """Share of the kassa not in an open or not-yet-bought rocket."""
+    return max(0.0, 1.0 - sum(weight_of(t) for t in taken if t.result == "OPEN"))
 
 
 def admitted(records: list) -> list:
@@ -29,7 +50,8 @@ def admitted(records: list) -> list:
         ts = _utc(r.timestamp)
         open_now = [t for t in taken if t.result == "OPEN" or t.closed_at is None or _utc(t.closed_at) > ts]
         day = ts.strftime("%Y-%m-%d")
-        if len(open_now) >= MAX_OPEN or per_day.get(day, 0) >= MAX_NEW_PER_DAY:
+        if (sum(weight_of(t) for t in open_now) + weight_of(r) > 1.0 + 1e-9
+                or per_day.get(day, 0) >= MAX_NEW_PER_DAY):
             continue
         taken.append(r)
         per_day[day] = per_day.get(day, 0) + 1
@@ -45,9 +67,9 @@ def return_pct(taken: list, marks: dict) -> float:
         if r.result == "OPEN":
             m = marks.get(r.id) or {}
             if m.get("unrealized_pct") is not None:
-                total += WEIGHT * m["unrealized_pct"]
+                total += weight_of(r) * m["unrealized_pct"]
         elif r.return_pct is not None:
-            total += WEIGHT * r.return_pct
+            total += weight_of(r) * r.return_pct
     return total
 
 

@@ -368,7 +368,7 @@ def build_rocket_section(day: RocketDay | None, open_rockets: list[tuple], close
     marks = {r.id: m for r, m in open_rockets}
     line = summary_line(records, marks, base=10000.0, currency="$")
     if line:
-        lines += ["", line, "Samma storlek som i testet: 10 % per raket, högst 10 samtidigt, högst 3 nya per dag. "
+        lines += ["", line, "Storlek sedan 8 dec: 20 % per ny raket (högst 5 samtidigt), tidigare raketer 10 % tills de säljs; högst 3 nya per dag. "
                   "Regeln är inte bevisad — det här är ett experiment, inga riktiga pengar."]
     if summary.get("n"):
         lines.append(f"\nPapper hittills: {summary['n']} avslutade, {summary['win_rate'] * 100:.0f}% vinnare, snitt "

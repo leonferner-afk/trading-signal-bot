@@ -47,3 +47,27 @@ def test_kronor_value_applies_usd_sek_per_rocket():
     taken = [_rec(1, "2026-10-01T20:00:00+00:00", "ROCKET_TIME", 0.0, dt.datetime(2026, 10, 20, 20))]
     value, missing = rocket_portfolio_sek(taken, {}, fx, 10000, now=pd.Timestamp("2026-10-21T00:00:00Z"))
     assert value == pytest.approx(10000 + 1000 * 0.10) and missing == 0
+
+
+def test_from_8_dec_new_rockets_get_2000_kr_and_need_that_much_free():
+    from app.rocket_portfolio import free_share, weight_of
+    # Ten 1 000 kr rockets from before the change fill the kassa.
+    old = [_rec(i, f"2026-11-{2 + i // 3:02d}T21:00:00+00:00") for i in range(10)]
+    assert weight_of(old[0]) == 0.10 and weight_of(_rec(99, "2026-12-08T21:00:00+00:00")) == 0.20
+    full = admitted(old + [_rec(50, "2026-12-09T21:00:00+00:00")])
+    assert 50 not in [r.id for r in full]                                      # no 2 000 kr free
+    # One old rocket sold: only 1 000 kr free -> still no room for a 2 000 kr rocket.
+    sold1 = _rec(0, "2026-11-02T21:00:00+00:00", "ROCKET_TRAIL", -25.0, dt.datetime(2026, 12, 9, 20))
+    assert 51 not in [r.id for r in admitted([sold1] + old[1:] + [_rec(51, "2026-12-10T21:00:00+00:00")])]
+    # Two sold: 2 000 kr free -> one new rocket fits, a second the same day doesn't.
+    sold2 = _rec(1, "2026-11-02T21:00:00+00:00", "ROCKET_TIME", 5.0, dt.datetime(2026, 12, 9, 20))
+    taken = admitted([sold1, sold2] + old[2:] + [_rec(52, "2026-12-10T21:00:00+00:00"),
+                                                 _rec(53, "2026-12-10T21:00:00+00:00")])
+    assert [r.id for r in taken][-1] == 52 and 53 not in [r.id for r in taken]
+    assert free_share(taken) == pytest.approx(0.0)
+    # Results count each rocket at its own size.
+    new_closed = _rec(60, "2026-12-10T21:00:00+00:00", "ROCKET_TIME", 10.0, dt.datetime(2026, 12, 20, 20))
+    assert return_pct([sold1, new_closed], {}) == pytest.approx(0.1 * -25 + 0.2 * 10)
+    # With nothing old left, at most five 2 000 kr rockets at once.
+    new = [_rec(100 + i, f"2026-12-{9 + i // 3:02d}T21:00:00+00:00") for i in range(8)]
+    assert len(admitted(new)) == 5

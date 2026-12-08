@@ -221,7 +221,7 @@ details[open] summary::after { content: "Dölj"; }
         <div class="stat"><span class="label">Insatt</span><span class="v" id="rocketBase">–</span></div>
         <div class="stat"><span class="label">Lediga platser</span><span class="v" id="rocketFree">–</span></div>
       </div>
-      <p class="note" style="margin:0">Separat papperskassa. Köper aktier som slog analytikernas förväntningar och steg minst 10 % på två dagar, 1 000 kr per raket, högst 10 åt gången och högst 3 nya per dag. Säljs 25 % under toppen eller efter 60 dagar. Inte bevisad: i testet (2016–2026, 933 affärer) snitt +6,0 % per affär och 53 % vinnare, största ras −43 %. Det kan vara slump.</p>
+      <p class="note" style="margin:0">Separat papperskassa. Köper aktier som slog analytikernas förväntningar och steg minst 10 % på två dagar, 2 000 kr per ny raket (sedan 8 dec; äldre raketer har 1 000 kr tills de säljs), högst 5 åt gången och högst 3 nya per dag. En ny raket köps bara när 2 000 kr är lediga. Säljs 25 % under toppen eller efter 60 dagar. Inte bevisad: i testet (2017–2026) gav 5 × 2 000 kr +27,5 % per år med största ras −41 % (10 × 1 000 kr: +19,6 %, −40 %); i slumpad ordning +18,5 till +29,1 % per år. Det kan vara slump.</p>
     </div>
     <div class="list" id="rocketList"></div>
   </section>
@@ -517,7 +517,8 @@ function renderRockets(s) {
   $("rocketDelta").className = "v " + tone(g);
   $("rocketBase").textContent = kr(R.base_sek);
   const busy = R.rows.filter(r => r.status !== "closed").length;
-  $("rocketFree").textContent = `${Math.max(0, Math.round(R.base_sek / R.slot_sek) - busy)} av ${Math.round(R.base_sek / R.slot_sek)}`;
+  $("rocketFree").textContent = R.free_slots != null ? `${R.free_slots} av ${R.max_slots}`
+    : `${Math.max(0, Math.round(R.base_sek / R.slot_sek) - busy)} av ${Math.round(R.base_sek / R.slot_sek)}`;
   const order = { pending: 0, open: 1, closed: 2 };
   const rows = [...R.rows].sort((a, b) => order[a.status] - order[b.status] || (b.sell_date || b.buy_date || "").localeCompare(a.sell_date || a.buy_date || ""));
   // Information only — the news never changes a buy or a sell.

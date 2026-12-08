@@ -263,6 +263,6 @@ def test_rocket_rows_give_each_rocket_a_kronor_slot_matching_the_portfolio_value
     trades = [{"id": 1, "symbol": "CCL", "buy_date": "2026-10-01", "sell_date": "2026-10-21"}, {"id": 2, "symbol": "REGN"}]
     acct = rocket_rows([won, waiting], {2: None}, fx, 10000.0, trades)
     ccl, regn = acct["rows"]
-    assert acct["slot_sek"] == 1000.0 and ccl["value_sek"] == 1200.0 and ccl["sell_date"] == "2026-10-21"
+    assert ccl["invested_sek"] == 1000.0 and acct["slot_sek"] == 2000.0 and ccl["value_sek"] == 1200.0 and ccl["sell_date"] == "2026-10-21"
     assert regn["status"] == "pending" and regn["value_sek"] == 1000.0
     assert acct["value_sek"] == rocket_portfolio_sek([won, waiting], {2: None}, fx, 10000.0)[0] == 10200.0

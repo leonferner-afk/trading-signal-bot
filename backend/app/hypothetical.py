@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from app.db import SignalRecord
+from app.rocket_portfolio import NEW_WEIGHT, free_share, weight_of
 from app.rockets import WEIGHT as POT_WEIGHT
 
 FX_SYMBOL = "USDSEK=X"
@@ -253,7 +254,7 @@ def rocket_portfolio_sek(taken: list[SignalRecord], marks: dict[int, dict | None
         if p.sek_return_pct is None:
             missing += 1
             continue
-        delta += base_sek * POT_WEIGHT * p.sek_return_pct / 100
+        delta += base_sek * weight_of(r) * p.sek_return_pct / 100
     return round(base_sek + delta, 2), missing
 
 
@@ -385,10 +386,10 @@ def rocket_rows(taken: list[SignalRecord], marks: dict[int, dict | None], fx: pd
     prices from `trades` (trade_rows of the same records). Same numbers as
     rocket_portfolio_sek."""
     now = now or pd.Timestamp.now(tz="UTC")
-    slot = round(base_sek * POT_WEIGHT, 2)
     by_id = {t["id"]: t for t in trades}
     rows = []
     for r in taken:
+        slot = round(base_sek * weight_of(r), 2)
         p = evaluate_position(r, marks.get(r.id), fx, now)
         value = None if p.sek_return_pct is None else round(slot * (1 + p.sek_return_pct / 100), 2)
         if p.status == "pending":
@@ -397,5 +398,8 @@ def rocket_rows(taken: list[SignalRecord], marks: dict[int, dict | None], fx: pd
                      "value_sek": value, "sek_return_pct": p.sek_return_pct, "entry_price": p.entry_price,
                      "last_price": p.last_price, "sell_signaled": r.result == "OPEN" and bool(r.exit_signal_at)})
     value, _ = rocket_portfolio_sek(taken, marks, fx, base_sek, now)
-    return {"base_sek": base_sek, "value_sek": value, "slot_sek": slot, "since": taken[0].timestamp[:10] if taken else None,
-            "rows": rows}
+    # New rockets get NEW_WEIGHT of the kassa (owner's choice 2026-12-08); a
+    # slot is free once that much money is not tied up in rockets.
+    return {"base_sek": base_sek, "value_sek": value, "slot_sek": round(base_sek * NEW_WEIGHT, 2),
+            "free_slots": int(free_share(taken) / NEW_WEIGHT + 1e-9), "max_slots": round(1 / NEW_WEIGHT),
+            "since": taken[0].timestamp[:10] if taken else None, "rows": rows}
