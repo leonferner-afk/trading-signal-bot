@@ -197,3 +197,28 @@ def test_sizing_variants_are_fixed_and_use_the_live_rule():
     assert rk.SIZING_RULE == PAPER_PARAMS and rk.SIZING_RULE in rk.EARNINGS_GRID
     assert rk.SIZING_VARIANTS[0] == {"label": "10 x 10% (now)", "weight": 0.10, "max_open": rk.MAX_OPEN}
     assert all(v["weight"] * v["max_open"] * v.get("leverage", 1.0) <= 2.0 + 1e-9 for v in rk.SIZING_VARIANTS)
+
+
+def test_rocket_lessons_confirms_only_a_difference_seen_in_both_periods():
+    from app.research import SplitDates, rocket_lessons
+    cal = _calendar(400)
+    rng = np.random.default_rng(3)
+    rows = []
+    for k in range(360):
+        i = 20 + k
+        faded = k % 3 == 0                                   # a third of the trades faded on day 2 ...
+        ret = (-8.0 if faded else 6.0) + rng.normal(0, 2)    # ... and lost, in both periods
+        rows.append({"symbol": f"S{k % 40}", "date": cal[i - 1], "entry_date": cal[i], "exit_date": cal[min(i + 5, 399)],
+                     "fill": 100.0, "exit_raw": 100 * (1 + ret / 100), "ret_pct": ret, "hold_bars": 5,
+                     "reason": "trail", "volume_ratio": 1.0, "surprise_pct": float(rng.normal(10, 5)),
+                     "day2_pct": -0.03 if faded else 0.03, "jump": 0.12, "gap_pct": 0.0, "best_volume_ratio": 3.0,
+                     "ret_6m_pct": 10.0, "rs": 0.5, "price": 50.0, "stop_dist_pct": 25.0, "r_multiple": ret / 25})
+    t = pd.DataFrame(rows)
+    spy = pd.Series(np.linspace(100, 150, 400), index=cal)
+    prices = PriceBook({f"S{k}": pd.Series(100.0, index=cal) for k in range(40)})
+    out = rocket_lessons(t, spy, cal, prices, SplitDates(validation_start=cal[150], oos_start=cal[250]))
+    by = {(b["feature"], b["bucket"].split(" ")[0]): b for b in out["buckets"]}
+    assert by[("day2_pct", "low")]["confirmed"] and by[("day2_pct", "low")]["direction"] == "worse"
+    assert "filter_test" in by[("day2_pct", "low")]
+    # Pure noise (EPS surprise here) must not be "confirmed".
+    assert not any(b["confirmed"] for b in out["buckets"] if b["feature"] == "surprise_pct")

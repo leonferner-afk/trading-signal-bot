@@ -304,6 +304,13 @@ def earnings_rows(symbol: str, df: pd.DataFrame, dates: np.ndarray, earnings: pd
             "symbol": symbol, "date": dates[d1], "entry_date": dates[d1 + 1], "exit_date": dates[k], "i": d1, "exit_i": k,
             "fill": float(opens[d1 + 1]), "exit_raw": price, "reason": reason, "hold_bars": k - d1 - 1,
             "jump": float(reaction), "surprise_pct": float(e["surprise_pct"]),
+            # Descriptive features for app.research.rocket_lessons (never used to pick trades here):
+            "day2_pct": float(closes[d1] / closes[d0] - 1),                 # 2nd reaction day: kept going or faded
+            "gap_pct": float(opens[d1 + 1] / closes[d1] - 1),               # overnight move into our buy
+            "best_volume_ratio": float(np.nanmax(vol_ratio[d0:d1 + 1])) if np.isfinite(vol_ratio[d0:d1 + 1]).any() else None,
+            "ret_6m_pct": float(closes[d0 - 1] / closes[d0 - 127] - 1) * 100 if d0 >= 127 else None,
+            "rs": (rs or {}).get(dates[d1]),
+            "price": float(closes[d1]),
             "volume_ratio": float(e["surprise_pct"]),   # portfolio rank: biggest surprise first
             "stop_dist_pct": params.trail * 100,
         })

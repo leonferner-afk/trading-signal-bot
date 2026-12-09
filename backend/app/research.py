@@ -643,6 +643,7 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
     baselines: dict[float, pd.DataFrame] = {}
     variants = []
     sizing: list[dict] = []
+    lessons: dict = {}
 
     def portfolio(rows: pd.DataFrame, start=None, end=None, rng=None) -> dict:
         return simulate_portfolio(rows, "volume_ratio", calendar, prices, COST_BPS_PRIMARY, start, end, rng,
@@ -681,7 +682,9 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
                     for r in rk.earnings_rows(s, frames[s], dates[s], e, ep, rs_by_symbol.get(s))]
             variants.append(evaluate(ep.name, ep.__dict__, rows, base_e))
             if ep == rk.SIZING_RULE and rows:
-                sizing = sizing_results(rk.with_costs(pd.DataFrame(rows), COST_BPS_PRIMARY), calendar, prices, splits)
+                live_t = rk.with_costs(pd.DataFrame(rows), COST_BPS_PRIMARY)
+                sizing = sizing_results(live_t, calendar, prices, splits)
+                lessons = rocket_lessons(live_t, spy_closes, calendar, prices, splits)
 
     for params in rk.GRID:
         if params.trail not in baselines:
@@ -692,10 +695,103 @@ def rocket_results(raw: dict[str, pd.DataFrame], largecap: set[str], spy_closes:
         variants.append(evaluate(params.name, params.__dict__, rows, base))
     passing = [v for v in variants if v.get("gates", {}).get("passes")]
     chosen = max(passing, key=lambda v: v["portfolio_train_val"].get("sharpe") or -9)["name"] if passing else None
-    return {"start": first, "spy": spy, "variants": variants, "chosen": chosen, "sizing": sizing}
+    return {"start": first, "spy": spy, "variants": variants, "chosen": chosen, "sizing": sizing, "lessons": lessons}
 
 
 SIZING_RANDOM_RUNS = 20
+
+# Owner's request (2026-12-08): "work out what works and why, what doesn't and
+# why, and take it into future buys and sells". With so many ways to slice
+# ~400 trades, some slice will always look good by chance, so the bar is
+# fixed before the run: a lesson counts only if the bucket's average trade
+# differs from the rest of the trades in the SAME direction in train+val AND
+# out-of-sample, with |t| >= LESSON_MIN_T in train+val and >= LESSON_MIN_N
+# trades in each period. A confirmed "avoid" bucket is then tested as a
+# filter on the live portfolio (5 x 20 %) and only proposed if the portfolio
+# is better with it in both periods.
+LESSON_MIN_T = 2.0
+LESSON_MIN_N = 30
+LESSON_FEATURES = {
+    "surprise_pct": "EPS surprise %",
+    "jump": "2-day reaction",
+    "day2_pct": "2nd reaction day (faded <0 / kept going >0)",
+    "gap_pct": "overnight gap into the buy",
+    "best_volume_ratio": "volume vs 20-day average",
+    "ret_6m_pct": "6-month return before the report",
+    "rs": "6-month relative strength percentile",
+    "price": "share price ($)",
+}
+
+
+def _welch_t(a: np.ndarray, b: np.ndarray) -> float | None:
+    if len(a) < 2 or len(b) < 2:
+        return None
+    se = math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+    return round(float((a.mean() - b.mean()) / se), 2) if se > 0 else None
+
+
+def rocket_lessons(trades: pd.DataFrame, spy_closes: pd.Series, calendar: list[str], prices: PriceBook,
+                   splits: SplitDates) -> dict:
+    """What separated good from bad rocket trades for the live rule: each
+    feature cut into thirds (cut points from train+val only), plus the market
+    regime (SPY above / below its 200-day average). See LESSON_* above."""
+    t = trades.copy()
+    sma = spy_closes.rolling(200).mean()
+    t["spy_above_200"] = [bool(spy_closes.get(d, np.nan) > sma.get(d, np.nan)) if pd.notna(sma.get(d, np.nan)) else None
+                          for d in t["date"]]
+    tv_mask = t["date"] < splits.oos_start
+    buckets = []
+    for col, label in LESSON_FEATURES.items():
+        if col not in t or t[col].notna().sum() < 3 * LESSON_MIN_N:
+            continue
+        cuts = t.loc[tv_mask, col].dropna().quantile([1 / 3, 2 / 3]).to_list()
+        for name, sel in ((f"low (< {cuts[0]:.3g})", t[col] < cuts[0]),
+                          (f"middle", (t[col] >= cuts[0]) & (t[col] < cuts[1])),
+                          (f"high (>= {cuts[1]:.3g})", t[col] >= cuts[1])):
+            buckets.append((col, label, name, sel & t[col].notna()))
+    for flag, name in ((True, "SPY above its 200-day average"), (False, "SPY below its 200-day average")):
+        buckets.append(("spy_above_200", "market regime", name, t["spy_above_200"] == flag))
+    out = []
+    for col, label, name, sel in buckets:
+        row = {"feature": col, "label": label, "bucket": name}
+        for period, pm in (("train_val", tv_mask), ("oos", ~tv_mask)):
+            inb, rest = t.loc[sel & pm, "ret_pct"].to_numpy(float), t.loc[~sel & pm, "ret_pct"].to_numpy(float)
+            row[period] = {"n": int(len(inb)), "avg_pct": round(float(inb.mean()), 2) if len(inb) else None,
+                           "rest_avg_pct": round(float(rest.mean()), 2) if len(rest) else None,
+                           "win_rate": round(float((inb > 0).mean()), 3) if len(inb) else None,
+                           "t": _welch_t(inb, rest)}
+        tv, oo = row["train_val"], row["oos"]
+        same_sign = (None not in (tv["avg_pct"], oo["avg_pct"], tv["rest_avg_pct"], oo["rest_avg_pct"])
+                     and (tv["avg_pct"] - tv["rest_avg_pct"]) * (oo["avg_pct"] - oo["rest_avg_pct"]) > 0)
+        row["confirmed"] = bool(same_sign and tv["t"] is not None and abs(tv["t"]) >= LESSON_MIN_T
+                                and tv["n"] >= LESSON_MIN_N and oo["n"] >= LESSON_MIN_N)
+        row["direction"] = ("better" if tv["avg_pct"] is not None and tv["rest_avg_pct"] is not None
+                            and tv["avg_pct"] > tv["rest_avg_pct"] else "worse")
+        if row["confirmed"] and row["direction"] == "worse":
+            live = rk.SIZING_VARIANTS[1]
+            kw = {"weight": live["weight"], "max_open": live["max_open"], "max_new": rk.MAX_NEW_PER_DAY}
+            kept = t[~sel]
+            row["filter_test"] = {
+                "label": live["label"],
+                "without": {p: simulate_portfolio(kept, "volume_ratio", calendar, prices, COST_BPS_PRIMARY, **rng, **kw)
+                            for p, rng in (("full", {}), ("train_val", {"end": splits.oos_start}),
+                                           ("oos", {"start": splits.oos_start}))},
+                "with_all": {p: simulate_portfolio(t, "volume_ratio", calendar, prices, COST_BPS_PRIMARY, **rng, **kw)
+                             for p, rng in (("full", {}), ("train_val", {"end": splits.oos_start}),
+                                            ("oos", {"start": splits.oos_start}))},
+            }
+            w, a = row["filter_test"]["without"], row["filter_test"]["with_all"]
+            row["filter_test"]["helps"] = all((w[p].get("cagr_pct") or -100) > (a[p].get("cagr_pct") or -100)
+                                              and (w[p].get("max_drawdown_pct") or -100) >= (a[p].get("max_drawdown_pct") or -100) - 2
+                                              for p in ("train_val", "oos"))
+        out.append(row)
+    by_reason = (t.groupby("reason")["ret_pct"].agg(["count", "mean"]).round(2).reset_index()
+                 .rename(columns={"count": "n", "mean": "avg_pct"}).to_dict("records")) if "reason" in t else []
+    return {"rule": rk.SIZING_RULE.name, "n": int(len(t)), "buckets": out, "exit_reasons": by_reason,
+            "winners_avg_pct": round(float(t.loc[t["ret_pct"] > 0, "ret_pct"].mean()), 2),
+            "losers_avg_pct": round(float(t.loc[t["ret_pct"] <= 0, "ret_pct"].mean()), 2),
+            "win_rate": round(float((t["ret_pct"] > 0).mean()), 3),
+            "avg_hold_days": round(float(t["hold_bars"].mean()), 1)}
 
 
 def sizing_results(trades: pd.DataFrame, calendar: list[str], prices: PriceBook, splits: SplitDates) -> list[dict]:
@@ -768,6 +864,30 @@ def _rocket_markdown(r: dict) -> list[str]:
                 f"{_fmt(o.get('cagr_pct'), '+.1f')}% / {_fmt(o.get('max_drawdown_pct'), '.0f')}% | "
                 f"{_fmt(ro['cagr_p10'], '+.1f')}% / {_fmt(ro['cagr_median'], '+.1f')}% / {_fmt(ro['cagr_p90'], '+.1f')}% | "
                 f"{_fmt(ro['worst_dd'], '.0f')}% | {ro['wiped_out']}/{SIZING_RANDOM_RUNS} |")
+    if r.get("lessons"):
+        L = r["lessons"]
+        lines += ["", f"### Lessons: what separated good and bad trades (live rule `{L['rule']}`, {L['n']} trades)", "",
+                  f"Win rate {L['win_rate'] * 100:.0f}%, winners avg {L['winners_avg_pct']:+.1f}%, losers avg "
+                  f"{L['losers_avg_pct']:+.1f}%, avg hold {L['avg_hold_days']} sessions. Exits: "
+                  + ", ".join(f"{e['reason']} {e['n']} ({e['avg_pct']:+.1f}%)" for e in L["exit_reasons"]) + ".", "",
+                  f"Confirmed = differs from the rest in the same direction in train+val and OOS, |t| >= {LESSON_MIN_T:g} "
+                  f"(train+val), >= {LESSON_MIN_N} trades in each. Fixed before the run.", "",
+                  "| feature | bucket | train+val n / avg / rest / t | OOS n / avg / rest / t | confirmed | filter on 5 x 20% |",
+                  "|---|---|---|---|---|---|"]
+        for b in L["buckets"]:
+            tv, oo = b["train_val"], b["oos"]
+            ft = b.get("filter_test")
+            ftxt = "—"
+            if ft:
+                w, a = ft["without"], ft["with_all"]
+                ftxt = (f"{'helps' if ft['helps'] else 'does not help'}: CAGR {_fmt(a['full'].get('cagr_pct'), '+.1f')}% → "
+                        f"{_fmt(w['full'].get('cagr_pct'), '+.1f')}%, DD {_fmt(a['full'].get('max_drawdown_pct'), '.0f')}% → "
+                        f"{_fmt(w['full'].get('max_drawdown_pct'), '.0f')}%, OOS {_fmt(a['oos'].get('cagr_pct'), '+.1f')}% → "
+                        f"{_fmt(w['oos'].get('cagr_pct'), '+.1f')}%")
+            lines.append(f"| {b['label']} | {b['bucket']} | {tv['n']} / {_fmt(tv['avg_pct'], '+.1f')}% / "
+                         f"{_fmt(tv['rest_avg_pct'], '+.1f')}% / {_fmt(tv['t'], '.2f')} | {oo['n']} / {_fmt(oo['avg_pct'], '+.1f')}% / "
+                         f"{_fmt(oo['rest_avg_pct'], '+.1f')}% / {_fmt(oo['t'], '.2f')} | "
+                         f"{('✅ ' + b['direction']) if b['confirmed'] else '❌'} | {ftxt} |")
     lines += ["", f"Pre-registered gates: excess vs random entries t >= {rk.GATE_MIN_T:g} (train+val); portfolio beats SPY on "
                   f"train+val CAGR and Sharpe; positive excess among 2015 large caps; CAGR without the 3 best stocks >= SPY's; "
                   f"max drawdown >= {rk.GATE_MAX_DRAWDOWN:g}%.", "",
