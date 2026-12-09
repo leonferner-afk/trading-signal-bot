@@ -1,15 +1,15 @@
 {
   "base_sek": 10000.0,
-  "total_sek": 10052.86,
-  "delta_sek": 52.86,
-  "delta_pct": 0.53,
+  "total_sek": 10027.55,
+  "delta_sek": 27.55,
+  "delta_pct": 0.28,
   "since": "2026-11-02",
   "fx_missing": 0,
-  "message": "\ud83d\udcb0 Hypotetiska 10 000 kr (sedan 2026-11-02): **10 053 kr** (+53 kr, +0.5%)\nNasdaq 100-fond 10 000 kr: +0.5%\nJ\u00e4mf\u00f6relse: hela 10 000 kr i S&P 500 hade varit 10 149 kr.\n\ud83d\ude80 Raketportf\u00f6lj (papper, p\u00e5 kul) sedan 2026-09-30: 10 000 kr \u2192 **10 726 kr** (+7.3%)",
-  "rocket_paper_sek": 10726.09,
+  "message": "\ud83d\udcb0 Hypotetiska 10 000 kr (sedan 2026-11-02): **10 028 kr** (+28 kr, +0.3%)\nNasdaq 100-fond 10 000 kr: +0.3%\nJ\u00e4mf\u00f6relse: hela 10 000 kr i S&P 500 hade varit 10 124 kr.\n\ud83d\ude80 Raketportf\u00f6lj (papper, p\u00e5 kul) sedan 2026-09-30: 10 000 kr \u2192 **10 699 kr** (+7.0%)",
+  "rocket_paper_sek": 10699.1,
   "rockets": {
     "base_sek": 10000.0,
-    "value_sek": 10726.09,
+    "value_sek": 10699.1,
     "slot_sek": 2000.0,
     "free_slots": 0,
     "max_slots": 5,
@@ -31,14 +31,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1224.5,
-        "sek_return_pct": 22.45,
+        "value_sek": 1221.41,
+        "sek_return_pct": 22.141,
         "entry_price": 24.53499160862202,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -57,14 +57,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 989.73,
-        "sek_return_pct": -1.027,
+        "value_sek": 987.24,
+        "sek_return_pct": -1.276,
         "entry_price": 8.5600004196167,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -83,14 +83,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1169.83,
-        "sek_return_pct": 16.983,
+        "value_sek": 1166.89,
+        "sek_return_pct": 16.689,
         "entry_price": 955.3065113743105,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -109,14 +109,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1058.12,
-        "sek_return_pct": 5.812,
+        "value_sek": 1055.46,
+        "sek_return_pct": 5.546,
         "entry_price": 52.150001525878906,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -135,14 +135,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1308.45,
-        "sek_return_pct": 30.845,
+        "value_sek": 1305.15,
+        "sek_return_pct": 30.515,
         "entry_price": 221.21200561523438,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -161,14 +161,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 873.5,
-        "sek_return_pct": -12.65,
+        "value_sek": 871.31,
+        "sek_return_pct": -12.869,
         "entry_price": 12.4399995803833,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -187,14 +187,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1080.29,
-        "sek_return_pct": 8.029,
+        "value_sek": 1077.57,
+        "sek_return_pct": 7.757,
         "entry_price": 53.5099983215332,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -213,14 +213,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 969.17,
-        "sek_return_pct": -3.083,
+        "value_sek": 966.73,
+        "sek_return_pct": -3.327,
         "entry_price": 231.25,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -239,14 +239,14 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1039.86,
-        "sek_return_pct": 3.986,
+        "value_sek": 1037.25,
+        "sek_return_pct": 3.725,
         "entry_price": 32.29999923706055,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       },
       {
@@ -265,26 +265,26 @@
         "sell_price": null,
         "return_pct": null,
         "invested_sek": 1000.0,
-        "value_sek": 1012.64,
-        "sek_return_pct": 1.264,
+        "value_sek": 1010.09,
+        "sek_return_pct": 1.009,
         "entry_price": 87.41000366210938,
         "sell_signaled": false,
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-08"
+          "checked": "2026-12-09"
         }
       }
     ]
   },
   "pot_pct": 0.0,
   "index_pct": 100.0,
-  "index_sek_pct": 1.494,
+  "index_sek_pct": 1.238,
   "fund_symbol": "QQQ",
-  "fund_sek_pct": 0.529,
+  "fund_sek_pct": 0.276,
   "fund_last_price": 649.72998046875,
   "fund_stop": {
-    "value_sek": 10052.86,
+    "value_sek": 10027.55,
     "holding": true,
     "trail_pct": 15.0,
     "peak_price": 691.95,
@@ -326,7 +326,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 6.377,
-      "sek_return_pct": 12.101,
+      "sek_return_pct": 11.819,
       "id": 4,
       "entry_price": 241.80999755859375,
       "last_price": 257.2300109863281,
@@ -339,7 +339,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 33.945,
-      "sek_return_pct": 41.152,
+      "sek_return_pct": 40.797,
       "id": 5,
       "entry_price": 351.7200012207031,
       "last_price": 471.1099853515625,
@@ -352,7 +352,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 7.675,
-      "sek_return_pct": 13.468,
+      "sek_return_pct": 13.183,
       "id": 11,
       "entry_price": 298.7799987792969,
       "last_price": 321.7099914550781,
@@ -365,7 +365,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 4.614,
-      "sek_return_pct": 10.243,
+      "sek_return_pct": 9.966,
       "id": 12,
       "entry_price": 682.6500244140625,
       "last_price": 714.1500244140625,
@@ -378,7 +378,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 1.052,
-      "sek_return_pct": 6.489,
+      "sek_return_pct": 6.221,
       "id": 13,
       "entry_price": 1409.2796630859375,
       "last_price": 1424.0999755859375,
@@ -404,7 +404,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 3.06,
-      "sek_return_pct": 9.588,
+      "sek_return_pct": 9.313,
       "id": 17,
       "entry_price": 282.2699890136719,
       "last_price": 290.9100036621094,
@@ -417,7 +417,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": 7.97,
-      "sek_return_pct": 14.809,
+      "sek_return_pct": 14.52,
       "id": 18,
       "entry_price": 445.59631824018976,
       "last_price": 481.1199951171875,
@@ -430,7 +430,7 @@
       "kind": "rotation",
       "status": "open",
       "usd_return_pct": -1.71,
-      "sek_return_pct": -0.906,
+      "sek_return_pct": -1.156,
       "id": 22,
       "entry_price": 174.7100067138672,
       "last_price": 171.72000122070312,
@@ -443,7 +443,7 @@
       "kind": "lekpott",
       "status": "open",
       "usd_return_pct": -5.84,
-      "sek_return_pct": -1.027,
+      "sek_return_pct": -1.276,
       "id": 15,
       "entry_price": 8.5600004196167,
       "last_price": 8.0600004196167,
