@@ -1,13 +1,13 @@
-# Tradingbot 2026-12-11
+# Tradingbot 2026-12-12
 
-**Marknaden:** SPY under sitt 200-dagars snitt — inga nya köp förrän den är över igen
+**Marknaden:** SPY okänt sitt 200-dagars snitt
 **Strategi:** momentum-rotation — top8, in RS>=0.8, out RS<0.5
 **Portfölj:** $10,000 · 8/8 innehav · senaste handelsdag i datan: 2026-12-11
 
 > ⚠ Reglerna klarar inte forskningens förhandsbestämda krav (slår inte SPY riskjusterat). Ingen testad variant har slagit att bara äga en S&P 500-fond riskjusterat — se signalerna som ett aktivt alternativ med ungefär indexlik historik, inte som en bevisad fördel.
 
 ## 🟢 KÖP (0)
-Inga nya köp idag. Alla platser är fyllda.
+Ingen ny handelsdag sedan förra körningen (helgdag eller omkörning) — inga nya beslut.
 
 ## 🔴 SÄLJ (0)
 Inga säljsignaler idag.
@@ -15,39 +15,34 @@ Inga säljsignaler idag.
 ## 📊 Innehav (8/8)
 | Aktie | Köpt | Senast | Resultat | Rel. styrka nu | Dagar |
 |---|---|---|---|---|---|
-| CRWD | 257.19 | 231.4 | -10.0% | 95% | 53 |
-| PANW | 390.1 | 439.82 | +12.8% | 100% | 53 |
-| ADP | 296.86 | 311.3 | +4.9% | 96% | 36 |
-| TMO | 672.69 | 671.34 | -0.2% | 98% | 35 |
-| LLY | 1271.96 | 1374.86 | +8.1% | 88% | 33 |
-| ABBV | 282.27 | 290.78 | +3.0% | 90% | 25 |
-| AMGN | 445.596 | 472.32 | +6.0% | 93% | 25 |
-| GILD | 174.71 | 166.23 | -4.8% | 92% | 9 |
-
-## 👀 Näst på tur
-Starkast av de som uppfyller köpreglerna men inte fick plats: SHOP, PLTR, MA, V, DIS, DHR, META, ABT.
+| CRWD | 257.19 | 231.4 | -10.0% | — | 53 |
+| PANW | 390.1 | 439.82 | +12.8% | — | 53 |
+| ADP | 295.077 | 311.3 | +5.5% | — | 36 |
+| TMO | 672.69 | 671.34 | -0.2% | — | 35 |
+| LLY | 1271.96 | 1374.86 | +8.1% | — | 33 |
+| ABBV | 282.27 | 290.78 | +3.0% | — | 25 |
+| AMGN | 445.596 | 472.32 | +6.0% | — | 25 |
+| GILD | 174.71 | 166.23 | -4.8% | — | 9 |
 
 ## 📈 Resultat hittills (papperstrading, riktiga fyllnadspriser, avgifter inräknade)
 8 stängda affärer · 0% vinnare · snitt -24.37% per affär
 
 ---
 Backtest av exakt dessa regler (backtest 8.7 år på storbolag valda 2015, samma regler): +15.1%/år, största nedgång -29% — SPY samma period +13.7%/år, största nedgång -34%.
-Universum: 107 aktier (1 utan data idag).
+Universum: 107 aktier (0 utan data idag).
 Boten handlar aldrig åt dig. Historik är ingen garanti — varje affär kan förlora.
 
 ## ⚖️ Mot index (SPY) — måttstocken som räknas
-Sedan 2026-09-25: rotationen **-21.9 %** · SPY **-8.6 %** · skillnad **-13.4 procentenheter**.
+Sedan 2026-09-25: rotationen **-21.8 %** · SPY **-8.6 %** · skillnad **-13.3 procentenheter**.
 
 | Kvartal | Rotationen | SPY | Skillnad |
 |---|---|---|---|
 | 2026 K3 (från 2026-09-25) | -0.5 % | -1.1 % | +0.6 |
-| 2026 K4 (pågår) | -21.5 % | -7.5 % | -14.0 |
+| 2026 K4 (pågår) | -21.4 % | -7.5 % | -13.9 |
 
 Bedöm boten över 1–2 år mot SPY, inte på enskilda dagar eller veckor. Öppna innehav räknas till senaste stängning (utan säljavgift), tomma platser som kontanter.
 
 ## 🚀 Raketer — papperstrading (köp inte)
-Kontrollerade 277 aktier: 3 steg ≥ 10% på två dagar, 1 efter en rapport som slog förväntningarna. Saknar rapportdata: RIVN, XPEV.
-- **AVGO** — ny: rapport +2% mot förväntan, aktien +11% på två dagar — papper.
 
 | Raket | Typ | 'Köpt' | Senast | Resultat | Dagar |
 |---|---|---|---|---|---|

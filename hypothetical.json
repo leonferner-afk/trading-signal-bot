@@ -1,11 +1,11 @@
 {
   "base_sek": 10000.0,
-  "total_sek": 10003.68,
-  "delta_sek": 3.68,
-  "delta_pct": 0.04,
+  "total_sek": 10050.2,
+  "delta_sek": 50.2,
+  "delta_pct": 0.5,
   "since": "2026-11-02",
   "fx_missing": 0,
-  "message": "\ud83d\udcb0 Hypotetiska 10 000 kr (sedan 2026-11-02): **10 004 kr** (+4 kr, +0.0%)\nNasdaq 100-fond 10 000 kr: +0.0%\nJ\u00e4mf\u00f6relse: hela 10 000 kr i S&P 500 hade varit 9 974 kr.\n\ud83d\ude80 Raketportf\u00f6lj (papper, p\u00e5 kul) sedan 2026-09-30: 10 000 kr \u2192 **10 252 kr** (+2.5%)",
+  "message": "\ud83d\udcb0 Hypotetiska 10 000 kr (sedan 2026-11-02): **10 050 kr** (+50 kr, +0.5%)\nNasdaq 100-fond 10 000 kr: +0.5%\nJ\u00e4mf\u00f6relse: hela 10 000 kr i S&P 500 hade varit 10 021 kr.\n\ud83d\ude80 Raketportf\u00f6lj (papper, p\u00e5 kul) sedan 2026-09-30: 10 000 kr \u2192 **10 252 kr** (+2.5%)",
   "rocket_paper_sek": 10252.34,
   "rockets": {
     "base_sek": 10000.0,
@@ -38,7 +38,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -64,7 +64,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -90,7 +90,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -116,7 +116,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -142,7 +142,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -168,7 +168,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -194,7 +194,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -220,7 +220,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -246,7 +246,7 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       },
       {
@@ -272,19 +272,19 @@
         "news": {
           "headlines": null,
           "reddit_24h": null,
-          "checked": "2026-12-11"
+          "checked": "2026-12-12"
         }
       }
     ]
   },
   "pot_pct": 0.0,
   "index_pct": 100.0,
-  "index_sek_pct": -0.255,
+  "index_sek_pct": 0.209,
   "fund_symbol": "QQQ",
-  "fund_sek_pct": 0.037,
+  "fund_sek_pct": 0.502,
   "fund_last_price": 640.5700073242188,
   "fund_stop": {
-    "value_sek": 10003.68,
+    "value_sek": 10050.2,
     "holding": true,
     "trail_pct": 15.0,
     "peak_price": 691.95,
@@ -351,10 +351,10 @@
       "symbol": "ADP",
       "kind": "rotation",
       "status": "open",
-      "usd_return_pct": 4.19,
-      "sek_return_pct": 10.822,
+      "usd_return_pct": 4.82,
+      "sek_return_pct": 11.491,
       "id": 11,
-      "entry_price": 298.7799987792969,
+      "entry_price": 296.9857177734375,
       "last_price": 311.29998779296875,
       "invested_sek": 0.0,
       "sell_signaled": false,
@@ -604,9 +604,9 @@
       "status": "open",
       "signal_date": "2026-10-21",
       "buy_date": "2026-10-22",
-      "buy_price": 296.8599853515625,
+      "buy_price": 295.0772211340584,
       "last_price": 311.29998779296875,
-      "unrealized_pct": 4.86,
+      "unrealized_pct": 5.5,
       "sell_signal_date": null,
       "sell_reason": null,
       "sell_date": null,
