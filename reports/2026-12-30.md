@@ -1,13 +1,13 @@
 # Tradingbot 2026-12-30
 
-**Marknaden:** SPY över sitt 200-dagars snitt
+**Marknaden:** SPY okänt sitt 200-dagars snitt
 **Strategi:** momentum-rotation — top8, in RS>=0.8, out RS<0.5
 **Portfölj:** $10,000 · 8/8 innehav · senaste handelsdag i datan: 2026-12-29
 
 > ⚠ Reglerna klarar inte forskningens förhandsbestämda krav (slår inte SPY riskjusterat). Ingen testad variant har slagit att bara äga en S&P 500-fond riskjusterat — se signalerna som ett aktivt alternativ med ungefär indexlik historik, inte som en bevisad fördel.
 
 ## 🟢 KÖP (0)
-Inga nya köp idag. Alla platser är fyllda.
+Ingen ny handelsdag sedan förra körningen (helgdag eller omkörning) — inga nya beslut.
 
 ## 🔴 SÄLJ (0)
 Inga säljsignaler idag.
@@ -15,24 +15,21 @@ Inga säljsignaler idag.
 ## 📊 Innehav (8/8)
 | Aktie | Köpt | Senast | Resultat | Rel. styrka nu | Dagar |
 |---|---|---|---|---|---|
-| CRWD | 257.19 | 263.13 | +2.3% | 94% | 64 |
-| PANW | 390.1 | 507.71 | +30.1% | 98% | 64 |
-| ADP | 295.077 | 321.36 | +8.9% | 96% | 47 |
-| TMO | 672.22 | 729.65 | +8.5% | 97% | 46 |
-| LLY | 1271.96 | 1350.39 | +6.2% | 67% | 44 |
-| ABBV | 282.27 | 295.04 | +4.5% | 75% | 36 |
-| AMGN | 445.596 | 476.59 | +7.0% | 92% | 36 |
-| GILD | 173.812 | 165.89 | -4.6% | 91% | 20 |
-
-## 👀 Näst på tur
-Starkast av de som uppfyller köpreglerna men inte fick plats: PLTR, SHOP, DIS, ANET, MA, CVX, V, META.
+| CRWD | 257.19 | 263.13 | +2.3% | — | 64 |
+| PANW | 390.1 | 507.71 | +30.1% | — | 64 |
+| ADP | 295.077 | 321.36 | +8.9% | — | 47 |
+| TMO | 672.22 | 729.65 | +8.5% | — | 46 |
+| LLY | 1271.96 | 1350.39 | +6.2% | — | 44 |
+| ABBV | 282.27 | 295.04 | +4.5% | — | 36 |
+| AMGN | 445.596 | 476.59 | +7.0% | — | 36 |
+| GILD | 173.812 | 165.89 | -4.6% | — | 20 |
 
 ## 📈 Resultat hittills (papperstrading, riktiga fyllnadspriser, avgifter inräknade)
 8 stängda affärer · 0% vinnare · snitt -24.37% per affär
 
 ---
 Backtest av exakt dessa regler (backtest 8.7 år på storbolag valda 2015, samma regler): +15.8%/år, största nedgång -29% — SPY samma period +14.2%/år, största nedgång -34%.
-Universum: 107 aktier (1 utan data idag).
+Universum: 107 aktier (0 utan data idag).
 Boten handlar aldrig åt dig. Historik är ingen garanti — varje affär kan förlora.
 
 ## ⚖️ Mot index (SPY) — måttstocken som räknas
@@ -46,7 +43,6 @@ Sedan 2026-09-25: rotationen **-16.5 %** · SPY **-4.2 %** · skillnad **-12.3 p
 Bedöm boten över 1–2 år mot SPY, inte på enskilda dagar eller veckor. Öppna innehav räknas till senaste stängning (utan säljavgift), tomma platser som kontanter.
 
 ## 🚀 Raketer — papperstrading (köp inte)
-Kontrollerade 277 aktier: 0 steg ≥ 10% på två dagar, 0 efter en rapport som slog förväntningarna.
 
 | Raket | Typ | 'Köpt' | Senast | Resultat | Dagar |
 |---|---|---|---|---|---|
